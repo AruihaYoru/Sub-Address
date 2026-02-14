@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>全国亜住所検索システム | 全国亜住所管理事務局</title>
+    <link rel="stylesheet" href="style.css">
+	<link rel="icon" href="asset/favicon.png">
+</head>
+<body>
+    <header>
+        <div class="container">
+			<div class="header-logo">
+				<img src="./asset/NonColorNSAA.png" alt="NSAA Logo" class="header-icon">
+				<h1>全国亜住所検索システム</h1>
+				<span class="badge">一般公開用</span>
+			</div>
+            <nav>
+                <a href="#">システムTOP</a>
+                <a href="#">一括更新</a>
+                <a href="#">ログ参照</a>
+                <a href="#" class="dummy-link"></a> </nav>
+        </div>
+    </header>
+
+    <div class="breadcrumb">
+        <div class="container">
+            <a href="#">TOP</a> &gt; <a href="#">データ検索</a>
+        </div>
+    </div>
+
+	<main class="container">
+		<div id="errorMessage" class="error-banner" style="display: none;"></div>
+
+		<section class="search-panel">
+			<div class="panel-header">
+				<h2>検索条件設定</h2>
+				<span class="panel-subtitle">（DB参照プロトコル：v4.02-Rev.C）</span>
+			</div>
+			<div class="panel-body">
+				<div class="form-row">
+					<div class="form-group">
+						<label>対象エリア層</label>
+						<select id="areaLayer">
+							<option value="surface" selected>実亜住所</option>
+							<option value="sub">中空層</option>
+							<option value="deep">旧深層境界</option>
+						</select>
+					</div>
+					<div class="form-group">
+						<label>キーワード（部分一致）</label>
+						<div class="input-wrapper">
+							<input type="text" id="searchInput" placeholder="例：朱鷺田区">
+							<span id="keywordType" class="type-badge">未入力</span>
+						</div>
+					</div>
+				</div>
+
+
+				<div class="filter-panel">
+					<div class="filter-panel-header" id="filterToggle">
+						<span class="toggle-icon">▼</span>
+						高解像度フィルタリング（検索後に選別）
+					</div>
+					<div class="filter-panel-content" id="filterContent">
+						<div class="filter-row">
+							<div class="filter-group">
+								<label>全体論理演算</label>
+								<select id="logicMode" class="logic-select">
+									<option value="OR">OR (いずれか一致)</option>
+									<option value="AND" selected>AND (すべて一致)</option>
+									<option value="XOR">XOR (排他的一致)</option>
+								</select>
+							</div>
+							<div class="filter-group">
+								<label>Knot値 (範囲)</label>
+								<div class="range-inputs">
+									<input type="number" id="knotMin" placeholder="-∞">
+									<span>~</span>
+									<input type="number" id="knotMax" placeholder="+∞">
+								</div>
+							</div>
+							<div class="filter-group">
+								<label>平均気温 (℃)</label>
+								<div class="range-inputs">
+									<input type="number" id="tempMin" placeholder="-273">
+									<span>~</span>
+									<input type="number" id="tempMax" placeholder="1000">
+								</div>
+							</div>
+						</div>
+
+						<div class="filter-row occupant-filter-row">
+							<div class="filter-group occupant-group">
+								<label>占有主体</label>
+								<div class="checkbox-group" id="occupantChecks">
+									<!-- Normal -->
+									<label class="checkbox-label"><input type="checkbox" value="民間"> 民間</label>
+									<label class="checkbox-label"><input type="checkbox" value="準民間"> 準民間</label>
+									<label class="checkbox-label"><input type="checkbox" value="私有"> 私有</label>
+									<label class="checkbox-label"><input type="checkbox" value="公的機関"> 公的機関</label>
+									<!-- Abnormal -->
+									<label class="checkbox-label"><input type="checkbox" value="未登録"> 未登録</label>
+									<label class="checkbox-label"><input type="checkbox" value="協力体"> 協力体</label>
+									<label class="checkbox-label"><input type="checkbox" value="非的協力体"> 非的協力体</label>
+									<label class="checkbox-label"><input type="checkbox" value="未使用"> 未使用</label>
+									<label class="checkbox-label"><input type="checkbox" value="不明"> 不明</label>
+									<label class="checkbox-label"><input type="checkbox" value="幽体"> 幽体</label>
+									<label class="checkbox-label"><input type="checkbox" value="ST"> ST</label>
+									<label class="checkbox-label"><input type="checkbox" value="Fogetten Things"> Fogetten Things</label>
+								</div>
+							</div>
+							<div class="filter-group occupant-options">
+								 <label>占有主体オプション</label>
+								 <div class="radio-group">
+									<label><input type="radio" name="occupantTarget" value="history" checked> 履歴全体</label>
+									<label><input type="radio" name="occupantTarget" value="current"> 現在のみ</label>
+								</div>
+								<select id="occupantLogic" class="logic-select-small">
+									<option value="OR">OR (いずれか含む)</option>
+									<option value="AND">AND (すべて含む)</option>
+								</select>
+							</div>
+						</div>
+					</div>
+				</div>
+
+
+                <div class="form-row" style="margin-top: 10px;">
+                    <div class="form-group">
+                        <label>検索試行数（フィルタ前）</label>
+                        <select id="countSelect">
+                            <option value="10">10件</option>
+                            <option value="50" selected>50件</option>
+                            <option value="100">100件</option>
+                            <option value="500">500件</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button id="generateBtn" class="btn-primary">検索</button>
+                    <button id="clearBtn" class="btn-secondary" disabled>クリア</button>
+                    <button id="exportBtn" class="btn-outline" disabled>CSV出力</button>
+                </div>
+                
+                <div class="system-footer">
+                    <p class="status-text">※ キーエンジン：MarkII Pentledgeful Coadaptator Ver6.4</p>
+                    <p class="status-text">※ 検索結果の二次利用は厳禁です。</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="result-container">
+            <div class="table-info">
+                <span id="resultCount">検索結果：待機中</span>
+            </div>
+            <div class="table-wrapper">
+                <table id="resultTable">
+                    <thead>
+                        <tr id="tableHeader">
+                            <th>自治体UUID</th>
+                            <th>割当番号</th>
+                            <th>郵便番号</th>
+                            <th>都道府県</th>
+                            <th>市区町村</th>
+                            <th>町域・番地</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <tr>
+                            <td colspan="6" class="empty-msg">
+                                上記の「検索」ボタンをクリックしてください。<br>
+                                発見済み亜住所を表示します。
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-links">
+                <a href="#">プライバシーポリシー</a>
+                <a href="#">利用規約</a>
+                <a href="#" class="dummy-link"></a>
+            </div>
+            <p>全国亜住所管理事務局</p>
+        </div>
+    </footer>
+
+    <div id="detailPanel" class="detail-panel">
+        <div class="detail-panel-content">
+            <button id="closePanelBtn" class="close-btn">&times;</button>
+            <div id="detailContent">
+            </div>
+            <div class="copy-actions">
+                <button id="copyCsvBtn" class="btn-sm">行をCSVコピー</button>
+                <button id="copyZipBtn" class="btn-sm">郵便番号コピー</button>
+                <button id="copyDetailBtn" class="btn-sm">詳細情報CSVコピー</button>
+            </div>
+        </div>
+    </div>
+    <div id="panelOverlay" class="panel-overlay"></div>
+
+    <div id="toast-notification" class="toast">
+        <span id="toast-message"></span>
+    </div>
+
+    <script src="info.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
